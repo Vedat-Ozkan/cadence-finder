@@ -23,6 +23,8 @@ public class SearchService {
     public record Page(String query, String level, List<Hit> results, String nextCursor) {
     }
 
+    public static final int MAX_LIMIT = 200;
+
     private final CadenceTable table;
     private final Map<String, Movement> movements = new ConcurrentHashMap<>();
 
@@ -35,6 +37,9 @@ public class SearchService {
     }
 
     public Page search(String text, String corpusId, int limit, String cursor) {
+        if (limit < 1 || limit > MAX_LIMIT) {
+            throw new IllegalArgumentException("limit must be between 1 and " + MAX_LIMIT);
+        }
         Query query = Query.parse(text);
         String prefix = "MOV#";
         if (corpusId != null) {
